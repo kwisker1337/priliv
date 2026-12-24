@@ -31,7 +31,7 @@ async function access(){
 async function api(path,method='GET',body){
  const r=await fetch('https://api.spotify.com/v1'+path,{method,headers:{Authorization:'Bearer '+await access(),...(body&&{'Content-Type':'application/json'})},body:body&&JSON.stringify(body)});
  const text=await r.text();let j=null;try{j=JSON.parse(text)}catch{}
- if(!r.ok)throw Error(r.status===429?'Лимит запросов Spotify, подождите':r.status===404&&path.includes('/player')?'Откройте Spotify, включите любой трек и повторите':`Spotify ${r.status}: ${j?.error?.message||'ошибка'}`);
+ if(!r.ok)throw Error(r.status===429?'Лимит запросов Spotify, подождите':r.status===404&&path.includes('/player')?'Откройте Spotify, включите любой трек и повторите':`Spotify ${r.status}: ${j?.error?.message||text.trim().slice(0,200)||'без описания'}${r.status===403?'. Проверьте: Premium у владельца приложения Spotify и ваш email в User Management. Затем выйдите и войдите заново.':''}`);
  return j;
 }
 
@@ -114,7 +114,7 @@ async function go(name){
    const all=new Map([...ls.get('imp',[]),...mine].map(p=>[p.id,p]));h('Плейлисты');
    all.forEach(p=>add(el('button',{className:'tr',onclick:guard(()=>openList(out,p.name,`/playlists/${p.id}/items`))},el('i'),el('div',{className:'t'},el('b',{textContent:p.name})))));
   }
- }catch(e){add(el('p',{textContent:e.message}),btn('Повторить',()=>go(tab)))}
+ }catch(e){add(el('p',{textContent:e.message}),btn('Повторить',()=>go(tab)),btn('Выйти и войти заново',()=>{delete localStorage.tok;location.reload()}))}
 }
 async function openList(out,title,path,offset=0){
  const d=await api(`${path}?limit=50&offset=${offset}`);
